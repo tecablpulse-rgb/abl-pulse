@@ -89,61 +89,262 @@ export class ExternalBlob {
         return this;
     }
 }
-export interface ContactInquiry {
+export interface HealthSeekerRecord {
+    bp: string;
+    id: bigint;
+    age: string;
+    weight: string;
+    height: string;
+    movementScore: bigint;
+    sleepScore: bigint;
+    mindScore: bigint;
+    answers: Array<bigint>;
     name: string;
+    profession: string;
+    whatsapp: string;
+    submittedAt: bigint;
+    thyroid: string;
+    email?: string;
+    gutScore: bigint;
+    totalScore: bigint;
+    sugar: string;
+    gender: string;
+    category: string;
+}
+export interface HCRecord {
+    id: bigint;
+    name: string;
+    mobile: string;
     email: string;
-    message: string;
-    phone: string;
+    password: string;
+    experienceMonths: string;
+    fieldExpertise: string;
+    currentWorking: string;
+    socialMedia: string;
+    status: string;
+    registeredAt: bigint;
 }
 export interface backendInterface {
-    getAllContacts(): Promise<Array<ContactInquiry>>;
-    getAllContactsByEmail(): Promise<Array<ContactInquiry>>;
-    submitContactInquiry(name: string, email: string, phone: string, message: string): Promise<void>;
+    deleteSubmission(id: bigint): Promise<boolean>;
+    getSubmissionById(id: bigint): Promise<HealthSeekerRecord | null>;
+    getSubmissions(): Promise<Array<HealthSeekerRecord>>;
+    saveBasicInfo(name: string, gender: string, age: string, profession: string, weight: string, height: string, bp: string, sugar: string, thyroid: string, whatsapp: string, email: string | null): Promise<bigint>;
+    submitAssessment(name: string, gender: string, age: string, profession: string, weight: string, height: string, bp: string, sugar: string, thyroid: string, whatsapp: string, email: string | null, answers: Array<bigint>): Promise<bigint>;
+    updateAssessmentResult(id: bigint, answers: Array<bigint>): Promise<boolean>;
+    registerHC(name: string, mobile: string, email: string, password: string, experienceMonths: string, fieldExpertise: string, currentWorking: string, socialMedia: string): Promise<{ ok: bigint } | { err: string }>;
+    loginHC(email: string, password: string): Promise<{ ok: HCRecord } | { err: string }>;
+    getHCRequests(): Promise<Array<HCRecord>>;
+    getApprovedHCs(): Promise<Array<HCRecord>>;
+    approveHC(id: bigint): Promise<{ ok: boolean } | { err: string }>;
+    rejectHC(id: bigint): Promise<{ ok: boolean } | { err: string }>;
 }
+import type { HealthSeekerRecord as _HealthSeekerRecord, HCRecord as _HCRecord } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
-    async getAllContacts(): Promise<Array<ContactInquiry>> {
+    async deleteSubmission(arg0: bigint): Promise<boolean> {
         if (this.processError) {
             try {
-                const result = await this.actor.getAllContacts();
+                const result = await this.actor.deleteSubmission(arg0);
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getAllContacts();
+            const result = await this.actor.deleteSubmission(arg0);
             return result;
         }
     }
-    async getAllContactsByEmail(): Promise<Array<ContactInquiry>> {
+    async getSubmissionById(arg0: bigint): Promise<HealthSeekerRecord | null> {
         if (this.processError) {
             try {
-                const result = await this.actor.getAllContactsByEmail();
+                const result = await this.actor.getSubmissionById(arg0);
+                return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getSubmissionById(arg0);
+            return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getSubmissions(): Promise<Array<HealthSeekerRecord>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getSubmissions();
+                return from_candid_vec_n5(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getSubmissions();
+            return from_candid_vec_n5(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async saveBasicInfo(arg0: string, arg1: string, arg2: string, arg3: string, arg4: string, arg5: string, arg6: string, arg7: string, arg8: string, arg9: string, arg10: string | null): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.saveBasicInfo(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, to_candid_opt_n6(this._uploadFile, this._downloadFile, arg10));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getAllContactsByEmail();
+            const result = await this.actor.saveBasicInfo(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, to_candid_opt_n6(this._uploadFile, this._downloadFile, arg10));
             return result;
         }
     }
-    async submitContactInquiry(arg0: string, arg1: string, arg2: string, arg3: string): Promise<void> {
+    async submitAssessment(arg0: string, arg1: string, arg2: string, arg3: string, arg4: string, arg5: string, arg6: string, arg7: string, arg8: string, arg9: string, arg10: string | null, arg11: Array<bigint>): Promise<bigint> {
         if (this.processError) {
             try {
-                const result = await this.actor.submitContactInquiry(arg0, arg1, arg2, arg3);
+                const result = await this.actor.submitAssessment(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, to_candid_opt_n6(this._uploadFile, this._downloadFile, arg10), arg11);
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.submitContactInquiry(arg0, arg1, arg2, arg3);
+            const result = await this.actor.submitAssessment(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, to_candid_opt_n6(this._uploadFile, this._downloadFile, arg10), arg11);
             return result;
         }
     }
+    async updateAssessmentResult(arg0: bigint, arg1: Array<bigint>): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateAssessmentResult(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateAssessmentResult(arg0, arg1);
+            return result;
+        }
+    }
+    async registerHC(arg0: string, arg1: string, arg2: string, arg3: string, arg4: string, arg5: string, arg6: string, arg7: string): Promise<{ ok: bigint } | { err: string }> {
+        const result = await this.actor.registerHC(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+        return result;
+    }
+    async loginHC(arg0: string, arg1: string): Promise<{ ok: HCRecord } | { err: string }> {
+        const result = await this.actor.loginHC(arg0, arg1);
+        if ('ok' in result) {
+            return { ok: result.ok as unknown as HCRecord };
+        }
+        return result as { err: string };
+    }
+    async getHCRequests(): Promise<Array<HCRecord>> {
+        const result = await this.actor.getHCRequests();
+        return result as unknown as Array<HCRecord>;
+    }
+    async getApprovedHCs(): Promise<Array<HCRecord>> {
+        const result = await this.actor.getApprovedHCs();
+        return result as unknown as Array<HCRecord>;
+    }
+    async approveHC(arg0: bigint): Promise<{ ok: boolean } | { err: string }> {
+        const result = await this.actor.approveHC(arg0);
+        return result;
+    }
+    async rejectHC(arg0: bigint): Promise<{ ok: boolean } | { err: string }> {
+        const result = await this.actor.rejectHC(arg0);
+        return result;
+    }
+    async getHCById(arg0: bigint): Promise<HCRecord | null> {
+        const result = await this.actor.getHCById(arg0);
+        return result.length === 0 ? null : result[0] as unknown as HCRecord;
+    }
+    async setLeadStage(arg0: bigint, arg1: string): Promise<{ ok: boolean } | { err: string }> {
+        const result = await this.actor.setLeadStage(arg0, arg1);
+        return result;
+    }
+    async getLeadStages(): Promise<Array<[bigint, string]>> {
+        const result = await this.actor.getLeadStages();
+        return result as unknown as Array<[bigint, string]>;
+    }
+}
+function from_candid_HealthSeekerRecord_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _HealthSeekerRecord): HealthSeekerRecord {
+    return from_candid_record_n3(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_HealthSeekerRecord]): HealthSeekerRecord | null {
+    return value.length === 0 ? null : from_candid_HealthSeekerRecord_n2(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    bp: string;
+    id: bigint;
+    age: string;
+    weight: string;
+    height: string;
+    movementScore: bigint;
+    sleepScore: bigint;
+    mindScore: bigint;
+    answers: Array<bigint>;
+    name: string;
+    profession: string;
+    whatsapp: string;
+    submittedAt: bigint;
+    thyroid: string;
+    email: [] | [string];
+    gutScore: bigint;
+    totalScore: bigint;
+    sugar: string;
+    gender: string;
+    category: string;
+}): {
+    bp: string;
+    id: bigint;
+    age: string;
+    weight: string;
+    height: string;
+    movementScore: bigint;
+    sleepScore: bigint;
+    mindScore: bigint;
+    answers: Array<bigint>;
+    name: string;
+    profession: string;
+    whatsapp: string;
+    submittedAt: bigint;
+    thyroid: string;
+    email?: string;
+    gutScore: bigint;
+    totalScore: bigint;
+    sugar: string;
+    gender: string;
+    category: string;
+} {
+    return {
+        bp: value.bp,
+        id: value.id,
+        age: value.age,
+        weight: value.weight,
+        height: value.height,
+        movementScore: value.movementScore,
+        sleepScore: value.sleepScore,
+        mindScore: value.mindScore,
+        answers: value.answers,
+        name: value.name,
+        profession: value.profession,
+        whatsapp: value.whatsapp,
+        submittedAt: value.submittedAt,
+        thyroid: value.thyroid,
+        email: record_opt_to_undefined(from_candid_opt_n4(_uploadFile, _downloadFile, value.email)),
+        gutScore: value.gutScore,
+        totalScore: value.totalScore,
+        sugar: value.sugar,
+        gender: value.gender,
+        category: value.category
+    };
+}
+function from_candid_vec_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_HealthSeekerRecord>): Array<HealthSeekerRecord> {
+    return value.map((x)=>from_candid_HealthSeekerRecord_n2(_uploadFile, _downloadFile, x));
+}
+function to_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
+    return value === null ? candid_none() : candid_some(value);
 }
 export interface CreateActorOptions {
     agent?: Agent;

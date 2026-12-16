@@ -10,19 +10,94 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export interface ContactInquiry {
+export interface HealthSeekerRecord {
+  'bp' : string,
+  'id' : bigint,
+  'age' : string,
+  'weight' : string,
+  'height' : string,
+  'movementScore' : bigint,
+  'sleepScore' : bigint,
+  'mindScore' : bigint,
+  'answers' : Array<bigint>,
   'name' : string,
+  'profession' : string,
+  'whatsapp' : string,
+  'submittedAt' : bigint,
+  'thyroid' : string,
+  'email' : [] | [string],
+  'gutScore' : bigint,
+  'totalScore' : bigint,
+  'sugar' : string,
+  'gender' : string,
+  'category' : string,
+}
+export interface HCRecord {
+  'id' : bigint,
+  'name' : string,
+  'mobile' : string,
   'email' : string,
-  'message' : string,
-  'phone' : string,
+  'password' : string,
+  'experienceMonths' : string,
+  'fieldExpertise' : string,
+  'currentWorking' : string,
+  'socialMedia' : string,
+  'status' : string,
+  'registeredAt' : bigint,
 }
 export interface _SERVICE {
-  'getAllContacts' : ActorMethod<[], Array<ContactInquiry>>,
-  'getAllContactsByEmail' : ActorMethod<[], Array<ContactInquiry>>,
-  'submitContactInquiry' : ActorMethod<
-    [string, string, string, string],
-    undefined
+  'deleteSubmission' : ActorMethod<[bigint], boolean>,
+  'getSubmissionById' : ActorMethod<[bigint], [] | [HealthSeekerRecord]>,
+  'getSubmissions' : ActorMethod<[], Array<HealthSeekerRecord>>,
+  'saveBasicInfo' : ActorMethod<
+    [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      [] | [string],
+    ],
+    bigint
   >,
+  'submitAssessment' : ActorMethod<
+    [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      [] | [string],
+      Array<bigint>,
+    ],
+    bigint
+  >,
+  'updateAssessmentResult' : ActorMethod<[bigint, Array<bigint>], boolean>,
+  'registerHC' : ActorMethod<
+    [string, string, string, string, string, string, string, string],
+    { 'ok' : bigint } | { 'err' : string }
+  >,
+  'loginHC' : ActorMethod<
+    [string, string],
+    { 'ok' : HCRecord } | { 'err' : string }
+  >,
+  'getHCRequests' : ActorMethod<[], Array<HCRecord>>,
+  'getApprovedHCs' : ActorMethod<[], Array<HCRecord>>,
+  'approveHC' : ActorMethod<[bigint], { 'ok' : boolean } | { 'err' : string }>,
+  'rejectHC' : ActorMethod<[bigint], { 'ok' : boolean } | { 'err' : string }>,
+  'getHCById' : ActorMethod<[bigint], [] | [HCRecord]>,
+  'setLeadStage' : ActorMethod<[bigint, string], { 'ok' : boolean } | { 'err' : string }>,
+  'getLeadStages' : ActorMethod<[], Array<[bigint, string]>>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];

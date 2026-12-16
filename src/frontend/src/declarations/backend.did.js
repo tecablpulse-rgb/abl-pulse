@@ -8,45 +8,225 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
-export const ContactInquiry = IDL.Record({
+export const HealthSeekerRecord = IDL.Record({
+  'bp' : IDL.Text,
+  'id' : IDL.Nat,
+  'age' : IDL.Text,
+  'weight' : IDL.Text,
+  'height' : IDL.Text,
+  'movementScore' : IDL.Nat,
+  'sleepScore' : IDL.Nat,
+  'mindScore' : IDL.Nat,
+  'answers' : IDL.Vec(IDL.Nat),
   'name' : IDL.Text,
-  'email' : IDL.Text,
-  'message' : IDL.Text,
-  'phone' : IDL.Text,
+  'profession' : IDL.Text,
+  'whatsapp' : IDL.Text,
+  'submittedAt' : IDL.Int,
+  'thyroid' : IDL.Text,
+  'email' : IDL.Opt(IDL.Text),
+  'gutScore' : IDL.Nat,
+  'totalScore' : IDL.Nat,
+  'sugar' : IDL.Text,
+  'gender' : IDL.Text,
+  'category' : IDL.Text,
 });
 
+export const HCRecord = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'mobile' : IDL.Text,
+  'email' : IDL.Text,
+  'password' : IDL.Text,
+  'experienceMonths' : IDL.Text,
+  'fieldExpertise' : IDL.Text,
+  'currentWorking' : IDL.Text,
+  'socialMedia' : IDL.Text,
+  'status' : IDL.Text,
+  'registeredAt' : IDL.Int,
+});
+
+const RegisterHCResult = IDL.Variant({ 'ok': IDL.Nat, 'err': IDL.Text });
+const LoginHCResult = IDL.Variant({ 'ok': HCRecord, 'err': IDL.Text });
+const ApproveRejectResult = IDL.Variant({ 'ok': IDL.Bool, 'err': IDL.Text });
+const LeadStageResult = IDL.Variant({ 'ok': IDL.Bool, 'err': IDL.Text });
+
 export const idlService = IDL.Service({
-  'getAllContacts' : IDL.Func([], [IDL.Vec(ContactInquiry)], ['query']),
-  'getAllContactsByEmail' : IDL.Func([], [IDL.Vec(ContactInquiry)], ['query']),
-  'submitContactInquiry' : IDL.Func(
-      [IDL.Text, IDL.Text, IDL.Text, IDL.Text],
-      [],
+  'deleteSubmission' : IDL.Func([IDL.Nat], [IDL.Bool], []),
+  'getSubmissionById' : IDL.Func(
+      [IDL.Nat],
+      [IDL.Opt(HealthSeekerRecord)],
+      ['query'],
+    ),
+  'getSubmissions' : IDL.Func([], [IDL.Vec(HealthSeekerRecord)], ['query']),
+  'saveBasicInfo' : IDL.Func(
+      [
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Opt(IDL.Text),
+      ],
+      [IDL.Nat],
       [],
     ),
+  'submitAssessment' : IDL.Func(
+      [
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Opt(IDL.Text),
+        IDL.Vec(IDL.Nat),
+      ],
+      [IDL.Nat],
+      [],
+    ),
+  'updateAssessmentResult' : IDL.Func(
+      [IDL.Nat, IDL.Vec(IDL.Nat)],
+      [IDL.Bool],
+      [],
+    ),
+  'registerHC' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text],
+      [RegisterHCResult],
+      [],
+    ),
+  'loginHC' : IDL.Func(
+      [IDL.Text, IDL.Text],
+      [LoginHCResult],
+      ['query'],
+    ),
+  'getHCRequests' : IDL.Func([], [IDL.Vec(HCRecord)], ['query']),
+  'getApprovedHCs' : IDL.Func([], [IDL.Vec(HCRecord)], ['query']),
+  'approveHC' : IDL.Func([IDL.Nat], [ApproveRejectResult], []),
+  'rejectHC' : IDL.Func([IDL.Nat], [ApproveRejectResult], []),
+  'getHCById' : IDL.Func([IDL.Nat], [IDL.Opt(HCRecord)], ['query']),
+  'setLeadStage' : IDL.Func([IDL.Nat, IDL.Text], [LeadStageResult], []),
+  'getLeadStages' : IDL.Func([], [IDL.Vec(IDL.Tuple([IDL.Nat, IDL.Text]))], ['query']),
 });
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
-  const ContactInquiry = IDL.Record({
+  const HealthSeekerRecord = IDL.Record({
+    'bp' : IDL.Text,
+    'id' : IDL.Nat,
+    'age' : IDL.Text,
+    'weight' : IDL.Text,
+    'height' : IDL.Text,
+    'movementScore' : IDL.Nat,
+    'sleepScore' : IDL.Nat,
+    'mindScore' : IDL.Nat,
+    'answers' : IDL.Vec(IDL.Nat),
     'name' : IDL.Text,
-    'email' : IDL.Text,
-    'message' : IDL.Text,
-    'phone' : IDL.Text,
+    'profession' : IDL.Text,
+    'whatsapp' : IDL.Text,
+    'submittedAt' : IDL.Int,
+    'thyroid' : IDL.Text,
+    'email' : IDL.Opt(IDL.Text),
+    'gutScore' : IDL.Nat,
+    'totalScore' : IDL.Nat,
+    'sugar' : IDL.Text,
+    'gender' : IDL.Text,
+    'category' : IDL.Text,
   });
-  
+
+  const HCRecord = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'mobile' : IDL.Text,
+    'email' : IDL.Text,
+    'password' : IDL.Text,
+    'experienceMonths' : IDL.Text,
+    'fieldExpertise' : IDL.Text,
+    'currentWorking' : IDL.Text,
+    'socialMedia' : IDL.Text,
+    'status' : IDL.Text,
+    'registeredAt' : IDL.Int,
+  });
+
+  const RegisterHCResult = IDL.Variant({ 'ok': IDL.Nat, 'err': IDL.Text });
+  const LoginHCResult = IDL.Variant({ 'ok': HCRecord, 'err': IDL.Text });
+  const ApproveRejectResult = IDL.Variant({ 'ok': IDL.Bool, 'err': IDL.Text });
+  const LeadStageResult = IDL.Variant({ 'ok': IDL.Bool, 'err': IDL.Text });
+
   return IDL.Service({
-    'getAllContacts' : IDL.Func([], [IDL.Vec(ContactInquiry)], ['query']),
-    'getAllContactsByEmail' : IDL.Func(
-        [],
-        [IDL.Vec(ContactInquiry)],
+    'deleteSubmission' : IDL.Func([IDL.Nat], [IDL.Bool], []),
+    'getSubmissionById' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Opt(HealthSeekerRecord)],
         ['query'],
       ),
-    'submitContactInquiry' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Text, IDL.Text],
-        [],
+    'getSubmissions' : IDL.Func([], [IDL.Vec(HealthSeekerRecord)], ['query']),
+    'saveBasicInfo' : IDL.Func(
+        [
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Opt(IDL.Text),
+        ],
+        [IDL.Nat],
         [],
       ),
+    'submitAssessment' : IDL.Func(
+        [
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Opt(IDL.Text),
+          IDL.Vec(IDL.Nat),
+        ],
+        [IDL.Nat],
+        [],
+      ),
+    'updateAssessmentResult' : IDL.Func(
+        [IDL.Nat, IDL.Vec(IDL.Nat)],
+        [IDL.Bool],
+        [],
+      ),
+    'registerHC' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text, IDL.Text],
+        [RegisterHCResult],
+        [],
+      ),
+    'loginHC' : IDL.Func(
+        [IDL.Text, IDL.Text],
+        [LoginHCResult],
+        ['query'],
+      ),
+    'getHCRequests' : IDL.Func([], [IDL.Vec(HCRecord)], ['query']),
+    'getApprovedHCs' : IDL.Func([], [IDL.Vec(HCRecord)], ['query']),
+    'approveHC' : IDL.Func([IDL.Nat], [ApproveRejectResult], []),
+    'rejectHC' : IDL.Func([IDL.Nat], [ApproveRejectResult], []),
+    'getHCById' : IDL.Func([IDL.Nat], [IDL.Opt(HCRecord)], ['query']),
+    'setLeadStage' : IDL.Func([IDL.Nat, IDL.Text], [LeadStageResult], []),
+    'getLeadStages' : IDL.Func([], [IDL.Vec(IDL.Tuple([IDL.Nat, IDL.Text]))], ['query']),
   });
 };
 
